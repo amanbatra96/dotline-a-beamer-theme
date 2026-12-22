@@ -1,6 +1,8 @@
 # Dotline Beamer theme
 
-Please note that this template was made using Claude Opus 5.6. 
+Please note that this template was made using Claude Opus 5.6. Some screenshots of how the theme looks:
+
+![dotline-screenshots](dotline-schemes.png)
 
 Keep `beamerthemeDotline.sty` in the same folder as your `.tex` file (on Overleaf, upload it to the project).
 Compile twice so the progress dots fill in; `latexmk` and Overleaf do this for you.
