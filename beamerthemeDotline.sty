@@ -1,0 +1,548 @@
+% ============================================================
+%  Dotline: a flat Beamer theme with slide-by-slide progress dots
+%  Put this file next to your .tex file, then:
+%
+%    \documentclass[aspectratio=169]{beamer}
+%    \usetheme[scheme=pine]{Dotline}
+%
+%  Options (first value is the default)
+%    scheme       = pine | plum | lagoon | clay | graphite | midnight
+%    boxes        = tint | header | outline | bar
+%    dots         = all | section | none
+%    numbers      = plain | disc
+%    sectionpages = true | false
+%    numbered     = true | false      (theorem numbers)
+%    footer       = true | false
+%    font         = fira | none       (none keeps your own fonts)
+% ============================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeDotline}[2026/12/22 v1.0 Flat Beamer theme with progress dots]
+
+\RequirePackage{iftex}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+\RequirePackage{graphicx}
+
+% ---------- options ----------
+\def\fd@scheme{pine}
+\def\fd@boxes{tint}
+\def\fd@dots{all}
+\def\fd@numbers{plain}
+\def\fd@sectionpages{true}
+\def\fd@numbered{true}
+\def\fd@footer{true}
+\def\fd@font{fira}
+\DeclareOptionBeamer{scheme}{\def\fd@scheme{#1}}
+\DeclareOptionBeamer{boxes}{\def\fd@boxes{#1}}
+\DeclareOptionBeamer{dots}{\def\fd@dots{#1}}
+\DeclareOptionBeamer{numbers}{\def\fd@numbers{#1}}
+\DeclareOptionBeamer{sectionpages}[true]{\def\fd@sectionpages{#1}}
+\DeclareOptionBeamer{numbered}[true]{\def\fd@numbered{#1}}
+\DeclareOptionBeamer{footer}[true]{\def\fd@footer{#1}}
+\DeclareOptionBeamer{font}{\def\fd@font{#1}}
+\ProcessOptionsBeamer
+
+\def\fd@true{true}
+\newcommand\fd@ifopt[4]{% #1 macro, #2 value, #3 yes, #4 no
+  \def\fd@tmp{#2}\ifx#1\fd@tmp #3\else #4\fi}
+
+\mode<presentation>
+
+% ============================================================
+%  COLOUR SCHEMES
+%  ink     body text            primary  headings, theorem boxes
+%  paper   slide background     accent   current dot, bullets, assumptions
+%  panel   title/section slides second   definitions, examples
+%  onfill  text on solid fills  warn     alerts
+% ============================================================
+\pgfkeys{/dotline/colors/.cd,
+  ink/.store in=\fd@c@ink, paper/.store in=\fd@c@paper,
+  panel/.store in=\fd@c@panel, onfill/.store in=\fd@c@onfill,
+  primary/.store in=\fd@c@primary, accent/.store in=\fd@c@accent,
+  second/.store in=\fd@c@second, warn/.store in=\fd@c@warn}
+
+% \newscheme{name}{key=HEX,...}  define your own scheme
+\newcommand\newscheme[2]{\expandafter\gdef\csname fd@scheme@#1\endcsname{#2}}
+
+\newscheme{pine}{ink=20272A, paper=FFFFFF, panel=17443A, onfill=FFFFFF,
+  primary=17594A, accent=AF4A0B, second=5A4E9C, warn=B3202A}
+\newscheme{plum}{ink=2A2230, paper=FFFFFF, panel=43194A, onfill=FFFFFF,
+  primary=5E2167, accent=C4305A, second=1B7466, warn=A85400}
+\newscheme{lagoon}{ink=1C2B30, paper=FFFFFF, panel=0B4450, onfill=FFFFFF,
+  primary=0C6070, accent=B84216, second=7A4B8C, warn=AD1F3F}
+\newscheme{clay}{ink=2E2623, paper=FFFFFF, panel=6B2A1C, onfill=FFFFFF,
+  primary=8A3522, accent=1B7168, second=85600C, warn=B0174A}
+\newscheme{graphite}{ink=22252A, paper=FFFFFF, panel=1F2227, onfill=FFFFFF,
+  primary=33383F, accent=CC2B1D, second=2A7552, warn=9A5A00}
+\newscheme{midnight}{ink=E8E6DF, paper=14171F, panel=1F2531, onfill=14171F,
+  primary=86D1BE, accent=F2A45C, second=B8A6F2, warn=FF8078}
+
+% \usescheme{name}  switch scheme (preamble)
+\newcommand\usescheme[1]{%
+  \@ifundefined{fd@scheme@#1}%
+    {\PackageError{Dotline}{Unknown colour scheme `#1'}%
+      {Use pine, plum, lagoon, clay, graphite, midnight, or define one with
+       \string\newscheme.}}%
+    {\edef\fd@tmp{\noexpand\pgfkeys{/dotline/colors/.cd,%
+        \expandafter\expandafter\expandafter\unexpanded
+        \expandafter\expandafter\expandafter{\csname fd@scheme@#1\endcsname}}}%
+     \fd@tmp
+     \@for\fd@role:=ink,paper,panel,onfill,primary,accent,second,warn\do{%
+       \edef\fd@tmp{\noexpand\definecolor{fd-\fd@role}{HTML}%
+         {\csname fd@c@\fd@role\endcsname}}\fd@tmp}%
+     \colorlet{fd-muted}{fd-ink!66!fd-paper}%
+     \colorlet{fd-idle}{fd-ink!30!fd-paper}%
+     \colorlet{fd-surface}{fd-primary!8!fd-paper}}}
+\usescheme{\fd@scheme}
+\colorlet{fd-onpanel}{white}
+
+\setbeamercolor{normal text}{fg=fd-ink,bg=fd-paper}
+\setbeamercolor{structure}{fg=fd-primary}
+\setbeamercolor{alerted text}{fg=fd-warn}
+\setbeamercolor{example text}{fg=fd-second}
+\setbeamercolor{frametitle}{fg=fd-primary,bg=}
+\setbeamercolor{framesubtitle}{fg=fd-muted}
+\setbeamercolor{itemize item}{fg=fd-accent}
+\setbeamercolor{itemize subitem}{fg=fd-muted}
+\setbeamercolor{itemize subsubitem}{fg=fd-muted}
+\setbeamercolor{enumerate item}{fg=fd-accent}
+\setbeamercolor{enumerate subitem}{fg=fd-muted}
+\setbeamercolor{enumerate subsubitem}{fg=fd-muted}
+\setbeamercolor{description item}{fg=fd-primary}
+\setbeamercolor{caption name}{fg=fd-primary}
+\setbeamercolor{caption}{fg=fd-muted}
+\setbeamercolor{section in toc}{fg=fd-ink}
+\setbeamercolor{bibliography entry author}{fg=fd-ink}
+\setbeamercolor{bibliography entry title}{fg=fd-primary}
+\setbeamercolor{bibliography entry location}{fg=fd-muted}
+\setbeamercolor{bibliography entry note}{fg=fd-muted}
+\setbeamercolor{bibliography item}{fg=fd-accent}
+
+% ============================================================
+%  FONTS   Fira Sans with matching sans maths, when installed
+% ============================================================
+\fd@ifopt{\fd@font}{fira}{%
+  \IfFileExists{FiraSans.sty}{%
+    \ifPDFTeX\RequirePackage[T1]{fontenc}\fi
+    \RequirePackage[sfdefault,lining,scaled=0.95]{FiraSans}%
+    \IfFileExists{FiraMono.sty}{\RequirePackage[scaled=0.88]{FiraMono}}{}%
+    \usefonttheme{professionalfonts}%
+    \IfFileExists{newtxsf.sty}{%
+      \RequirePackage{amssymb}\let\Bbbk\relax
+      \RequirePackage[scaled=0.95]{newtxsf}}{}%
+  }{\PackageWarningNoLine{Dotline}{Fira Sans not found, using the default font}}%
+}{}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small,series=\mdseries}
+\setbeamerfont{title}{size=\huge,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large,series=\mdseries}
+\setbeamerfont{author}{size=\normalsize,series=\bfseries}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{description item}{series=\bfseries}
+\setbeamerfont{caption}{size=\footnotesize}
+\setbeamerfont{caption name}{series=\bfseries}
+
+% ============================================================
+%  LAYOUT
+% ============================================================
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vskip2.5mm%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=9mm,rightskip=9mm plus 1fil]{frametitle}%
+    \usebeamerfont{frametitle}\strut\insertframetitle\strut\par
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+       \insertframesubtitle\strut\par}%
+    \fi
+  \end{beamercolorbox}%
+  \vskip0.5mm}
+
+% ---------- bullets and numbers ----------
+\newcommand\fd@bullet[1]{\raisebox{0.12ex}{\scalebox{#1}{\textbullet}}}
+\setbeamertemplate{itemize item}{\fd@bullet{1.1}}
+\setbeamertemplate{itemize subitem}{\textendash}
+\setbeamertemplate{itemize subsubitem}{\fd@bullet{0.7}}
+\newcommand\fd@disc[1]{%
+  \tikz[baseline=(n.base)]\node[circle,fill=fd-accent,text=fd-onfill,inner sep=0pt,
+    minimum size=1.55em,font=\footnotesize\bfseries](n){#1};}
+\fd@ifopt{\fd@numbers}{disc}{%
+  \setbeamertemplate{enumerate item}{\fd@disc{\insertenumlabel}}%
+}{%
+  \setbeamertemplate{enumerate item}{\textbf{\insertenumlabel}}%
+}
+\setbeamertemplate{enumerate subitem}{\alph{enumii}}
+\setbeamertemplate{enumerate subsubitem}{\roman{enumiii}}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{section in toc}{%
+  \leavevmode\hbox to 1.8em{\color{fd-accent}\bfseries\inserttocsectionnumber\hfil}%
+  \inserttocsection\par}
+
+% ---------- footer ----------
+\newcommand\fd@pagenumber{%
+  \ifbeamer@inappendix A\insertframenumberinappendix
+  \else\insertframenumber\,/\,\insertmainframenumber\fi}
+\fd@ifopt{\fd@footer}{true}{%
+  \setbeamertemplate{footline}{%
+    \hbox to\paperwidth{\hskip9mm\scriptsize\color{fd-muted}%
+      \setbox\z@\hbox{\insertshortauthor\hskip1.2em\insertshorttitle}%
+      % a title that is too long is left out: give a short one with \title[short]{long}
+      \ifdim\wd\z@>.75\paperwidth \insertshortauthor\else\box\z@\fi
+      \hfil\fd@pagenumber\hskip9mm}%
+    \vskip3.5mm}%
+}{\setbeamertemplate{footline}{}}
+
+% ============================================================
+%  PROGRESS DOTS
+%  One dot per frame, grouped under its section. Overlays share a
+%  dot; plain frames get none. Needs two LaTeX runs.
+% ============================================================
+\newcount\fd@pos
+\newcount\fd@i
+\newdimen\fd@pitch
+\newdimen\fd@avail
+\newbox\fd@navbox
+\def\fd@navwd{\dimexpr\paperwidth-18mm\relax}
+\def\fd@keys{}
+\def\fd@lastkey{}
+\def\fd@lastframe{}
+
+% read back from the .aux file: {key}{short title}{page}
+\newcommand\fd@slide[3]{%
+  \@ifundefined{fd@n@#1}{%
+    \expandafter\gdef\csname fd@n@#1\endcsname{0}%
+    \expandafter\gdef\csname fd@t@#1\endcsname{#2}%
+    \ifx\fd@keys\@empty\gdef\fd@keys{#1}\else\g@addto@macro\fd@keys{,#1}\fi}{}%
+  \expandafter\xdef\csname fd@n@#1\endcsname{%
+    \the\numexpr\csname fd@n@#1\endcsname+1\relax}%
+  \expandafter\gdef\csname fd@p@#1@\csname fd@n@#1\endcsname\endcsname{#3}}
+\AtBeginDocument{%
+  \if@filesw\immediate\write\@auxout{\string\providecommand\string\fd@slide[3]{}}\fi
+  \let\fd@slide\@gobblethree}
+
+\def\fd@key{\ifbeamer@inappendix A\fi\the\c@part.\the\c@section}
+
+% Beamer also typesets the headline just to measure it; do not count those
+\newif\iffd@measuring
+\let\fd@origcalc\beamer@calculateheadfoot
+\def\beamer@calculateheadfoot{\fd@measuringtrue\fd@origcalc\fd@measuringfalse}
+
+\newcommand\fd@register{%
+  \iffd@measuring\else\ifx\beamer@framestartpage\@empty\else
+  \ifx\beamer@framestartpage\fd@lastframe\else
+    \global\let\fd@lastframe\beamer@framestartpage
+    \xdef\fd@thiskey{\fd@key}%
+    \ifx\fd@thiskey\fd@lastkey\else
+      \global\let\fd@lastkey\fd@thiskey \global\fd@pos=0 \fi
+    \global\advance\fd@pos by 1
+    \ifnum\c@section>0
+      \if@filesw
+        \begingroup
+        \let\protect\@unexpandable@protect
+        \immediate\write\@auxout{\string\fd@slide{\fd@thiskey}%
+          {\expandafter\unexpanded\expandafter{\lastsection}}{\the\c@page}}%
+        \endgroup
+      \fi
+    \fi
+  \fi\fi\fi}
+
+\newcommand\fd@circle[2]{% colour, radius
+  \begin{pgfpicture}%
+    \pgfpathrectangle{\pgfqpoint{-.5\fd@pitch}{-2pt}}{\pgfqpoint{\fd@pitch}{4pt}}%
+    \pgfusepath{use as bounding box}%
+    \pgfsetfillcolor{#1}\pgfpathcircle{\pgfpointorigin}{#2}\pgfusepath{fill}%
+  \end{pgfpicture}}
+
+% \fd@dotrow{key}{position of current slide, 0 = none}{state for others}
+\newcommand\fd@dotrow[3]{%
+  \edef\fd@total{\@ifundefined{fd@n@#1}{0}{\csname fd@n@#1\endcsname}}%
+  \fd@i=0
+  \loop\ifnum\fd@i<\fd@total\relax
+    \advance\fd@i by 1
+    \edef\fd@target{\csname fd@p@#1@\the\fd@i\endcsname}%
+    \ifnum\fd@i=#2\relax
+      \fd@link{\fd@target}{\fd@circle{fd-accent}{.44\fd@pitch}}%
+    \else
+      \ifnum\fd@i<#2\relax \def\fd@col{fd-primary}\else\def\fd@col{#3}\fi
+      \fd@link{\fd@target}{\fd@circle{\fd@col}{.28\fd@pitch}}%
+    \fi
+  \repeat}
+\newcommand\fd@link[2]{\hyperlink{Navigation#1}{#2}}
+
+\newcommand\fd@setpitch[2]{% key, available width
+  \fd@pitch=7pt
+  \@tempcnta=\@ifundefined{fd@n@#1}{0}{\csname fd@n@#1\endcsname}\relax
+  \ifnum\@tempcnta>0
+    \@tempdima=#2\relax \divide\@tempdima by \@tempcnta
+    \ifdim\fd@pitch>\@tempdima \fd@pitch=\@tempdima\fi
+  \fi}
+
+% all sections, each name above its own row of dots
+\newcommand\fd@navall{%
+  \setbox\fd@navbox=\hbox{\fd@seenfalse\fd@firsttrue
+    \@for\fd@k:=\fd@keys\do{%
+      \expandafter\fd@ifappkey\fd@k\@nil{}{%
+        \iffd@first\fd@firstfalse\else\hskip1.5em plus 1fill\fi
+        \fd@setpitch{\fd@k}{.8\fd@navwd}%
+        \ifx\fd@k\fd@lastkey \fd@seentrue
+          \fd@navcol{fd-primary}{\bfseries}{\the\fd@pos}{fd-idle}%
+        \else
+          \iffd@seen \fd@navcol{fd-muted}{}{0}{fd-idle}%
+          \else \fd@navcol{fd-muted}{}{\ifnum\c@section>0 99999\else 0\fi}{fd-idle}\fi
+        \fi}}}}
+\newif\iffd@seen
+\newif\iffd@first
+\def\fd@ifappkey#1#2\@nil#3#4{\if A#1#3\else#4\fi}
+\newcommand\fd@navcol[4]{%
+  \vtop{\hbox{\scriptsize\strut\color{#1}#2\hyperlink{Navigation\csname fd@p@\fd@k @1\endcsname}%
+      {\csname fd@t@\fd@k\endcsname}}%
+    \nointerlineskip\vskip1pt
+    \hbox{\hskip-.2\fd@pitch\fd@dotrow{\fd@k}{#3}{#4}}}}
+
+% only the current section, name and dots on one line
+\newcommand\fd@navcurrent{%
+  \ifnum\c@section>0
+    \setbox\fd@navbox=\hbox{\scriptsize\strut\color{fd-primary}\bfseries\lastsection}%
+    \fd@avail=\fd@navwd \advance\fd@avail by -\wd\fd@navbox \advance\fd@avail by -1.5em
+    \fd@setpitch{\fd@lastkey}{\fd@avail}%
+    \box\fd@navbox\hfill\raisebox{1.5pt}{\fd@dotrow{\fd@lastkey}{\the\fd@pos}{fd-idle}}%
+  \fi}
+
+\fd@ifopt{\fd@dots}{none}{\setbeamertemplate{headline}{\vskip3mm}}{%
+  \setbeamertemplate{headline}{%
+    \fd@register
+    \vbox to 10.5mm{\vskip4mm
+      \hbox to\paperwidth{\hskip9mm\hbox to\fd@navwd{%
+        \@tempswafalse
+        \fd@ifopt{\fd@dots}{all}{\ifbeamer@inappendix\else\@tempswatrue\fi}{}%
+        \if@tempswa
+          \fd@navall
+          % too many sections to fit: show the current one only
+          \ifdim\wd\fd@navbox>\fd@navwd \fd@navcurrent
+          \else \hbox to\fd@navwd{\unhbox\fd@navbox}\fi
+        \else \fd@navcurrent \fi
+        \hfil}\hss}%
+      \vss}}}
+
+% ============================================================
+%  FLAT BOXES
+%  theorem, lemma, proposition, corollary, definition, assumption,
+%  remark, example, block, alertblock, exampleblock, flatbox
+% ============================================================
+\newcommand\boxstyle[1]{\def\fd@boxes{#1}}   % change style from here on
+\newcommand\boxcolor[2]{\expandafter\gdef\csname fd@for@#1\endcsname{#2}} % env, role
+\boxcolor{theorem}{primary}   \boxcolor{lemma}{primary}
+\boxcolor{proposition}{primary}\boxcolor{corollary}{primary}
+\boxcolor{fact}{primary}      \boxcolor{definition}{second}
+\boxcolor{definitions}{second}\boxcolor{example}{second}
+\boxcolor{examples}{second}   \boxcolor{assumption}{accent}
+\boxcolor{problem}{accent}    \boxcolor{solution}{second}
+\boxcolor{remark}{muted}
+
+\tcbset{
+  fd base/.style={before upper={\parskip\z@\relax},sharp corners,boxrule=0pt,
+    left=3mm,right=3mm,top=1.8mm,bottom=2mm,boxsep=0pt,
+    before skip=2.2mm plus .8mm,after skip=2.2mm plus .8mm,
+    coltext=fd-ink,fonttitle=\bfseries,toptitle=.7mm,bottomtitle=.7mm},
+  fd tint/.style={fd base,colback=#1!10!fd-paper,colframe=#1!10!fd-paper},
+  fd bar/.style={fd base,colback=#1!7!fd-paper,colframe=#1,leftrule=1.1mm},
+  fd outline/.style={fd base,enhanced,frame hidden,
+    colback=fd-paper,borderline={.7pt}{0pt}{#1}},
+  fd header/.style={fd base,colback=#1!8!fd-paper,colframe=#1,colbacktitle=#1,
+    coltitle=fd-onfill,titlerule=0pt}}
+
+\newcommand\fd@openbox[2]{% colour role, title
+  \def\fd@title{#2}%
+  \fd@ifopt{\fd@boxes}{header}{%
+    \ifx\fd@title\@empty \tcolorbox[fd header=fd-#1]%
+    \else \tcolorbox[fd header=fd-#1,title={\strut#2}]\fi
+  }{%
+    \tcolorbox[fd \fd@boxes=fd-#1]%
+    \ifx\fd@title\@empty\else{\bfseries\color{fd-#1}\strut#2\par}\vskip.4mm\fi
+  }\ignorespaces}
+\newcommand\fd@closebox{\endtcolorbox}
+
+\setbeamertemplate{block begin}{\par
+  \@ifundefined{fd@now}{\def\fd@now{primary}}{}%
+  \expandafter\fd@openblock\expandafter{\insertblocktitle}}
+\newcommand\fd@openblock[1]{\edef\fd@tmpb{{\fd@now}}\expandafter\fd@openbox\fd@tmpb{#1}}
+\setbeamertemplate{block end}{\fd@closebox}
+\setbeamertemplate{block alerted begin}{\par\def\fd@now{warn}%
+  \expandafter\fd@openblock\expandafter{\insertblocktitle}}
+\setbeamertemplate{block alerted end}{\fd@closebox}
+\setbeamertemplate{block example begin}{\par\def\fd@now{second}%
+  \expandafter\fd@openblock\expandafter{\insertblocktitle}}
+\setbeamertemplate{block example end}{\fd@closebox}
+
+\setbeamertemplate{theorem begin}{%
+  \normalfont\par
+  \edef\fd@now{\@ifundefined{fd@for@\@currenvir}{primary}{\csname fd@for@\@currenvir\endcsname}}%
+  \fd@openthm}
+% Beamer appends the overlay specification after the template, so read it here
+\newcommand<>\fd@openthm{%
+  \begin{actionenv}#1%
+  \expandafter\fd@openbox\expandafter{\fd@now}{\inserttheoremname\fd@ifopt{\fd@numbered}{true}{\inserttheoremnumber}{}%
+    \ifx\inserttheoremaddition\@empty\else
+      {\mdseries\enspace(\inserttheoremaddition)}\fi}}
+\setbeamertemplate{theorem end}{\fd@closebox\end{actionenv}}
+\setbeamertemplate{proof begin}{\fd@openproof}
+\newcommand<>\fd@openproof{\par\begin{actionenv}#1\vskip1mm
+  {\bfseries\color{fd-muted}\insertproofname}\enspace\ignorespaces}
+\setbeamertemplate{proof end}{\par\end{actionenv}}
+\setbeamertemplate{qed symbol}{\color{fd-muted}\rule{1.1ex}{1.1ex}}
+
+% \newflatbox{env}{Printed name}{colour role}   numbered statement box
+\newcommand\newflatbox[3]{\newtheorem{#1}{#2}\boxcolor{#1}{#3}}
+
+% extra statements, unless the document already defines them
+\AtBeginDocument{%
+  \@ifundefined{proposition}{\newtheorem{proposition}[theorem]{Proposition}}{}%
+  \@ifundefined{assumption}{\newtheorem{assumption}{Assumption}%
+    \renewcommand\theassumption{A\arabic{assumption}}}{}%
+  \@ifundefined{remark}{\newtheorem{remark}{Remark}}{}}
+
+% \begin{flatbox}[style=outline,color=accent]{Title} ... \end{flatbox}
+\pgfkeys{/dotline/box/.cd,style/.estore in=\fd@boxes,color/.estore in=\fd@now}
+\newenvironment<>{flatbox}[2][]{%
+  \begin{actionenv}#3%
+  \def\fd@now{primary}\pgfkeys{/dotline/box/.cd,#1}\par\fd@openblock{#2}%
+}{\fd@closebox\end{actionenv}}
+
+% ============================================================
+%  TITLE AND SECTION SLIDES
+%  \titleimage[style=full|split,shade=0..1]{file}
+% ============================================================
+\def\fd@image{}
+\pgfkeys{/dotline/image/.cd,
+  style/.estore in=\fd@imagestyle,shade/.store in=\fd@shade}
+\def\fd@imagestyle{full}\def\fd@shade{0.7}
+\newcommand\titleimage[2][]{\pgfkeys{/dotline/image/.cd,#1}\def\fd@image{#2}}
+
+% crop-to-fill: file, width, height
+\newcommand\fd@cover[3]{%
+  \sbox\z@{\includegraphics[width=#2]{#1}}%
+  \ifdim\ht\z@<#3\relax \sbox\z@{\includegraphics[height=#3]{#1}}\fi
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (#2,#3);
+    \clip (0,0) rectangle (#2,#3);
+    \node[inner sep=0pt] at (.5*#2,.5*#3) {\usebox\z@};
+  \end{tikzpicture}}
+
+\gdef\fd@bg{0}% 0 normal, 1 panel, 2 title
+\setbeamertemplate{background canvas}{%
+  \ifcase\fd@bg\relax
+    {\color{fd-paper}\vrule width\paperwidth height\paperheight}%
+  \or
+    {\color{fd-panel}\vrule width\paperwidth height\paperheight}%
+  \or
+    \ifx\fd@image\@empty
+      {\color{fd-panel}\vrule width\paperwidth height\paperheight}%
+    \else
+      \fd@ifopt{\fd@imagestyle}{split}{%
+        \rlap{\color{fd-panel}\vrule width.565\paperwidth height\paperheight}%
+        \hskip.56\paperwidth
+        \fd@cover{\fd@image}{.44\paperwidth}{\paperheight}%
+      }{%
+        \rlap{\fd@cover{\fd@image}{\paperwidth}{\paperheight}}%
+        \begin{tikzpicture}
+          \fill[fd-panel,opacity=\fd@shade] (0,0) rectangle (\paperwidth,\paperheight);
+        \end{tikzpicture}}%
+    \fi
+  \fi
+  \gdef\fd@bg{0}}
+
+\newdimen\fd@titlewidth
+\setbeamertemplate{title page}{%
+  \gdef\fd@bg{2}%
+  \fd@titlewidth=.86\textwidth
+  \ifx\fd@image\@empty\else
+    \fd@ifopt{\fd@imagestyle}{split}{\fd@titlewidth=.56\paperwidth
+      \advance\fd@titlewidth by -17mm}{}\fi
+  \begin{minipage}[c][.82\paperheight][c]{\fd@titlewidth}
+    \raggedright\color{fd-onpanel}%
+    {\usebeamerfont{title}\inserttitle\par}%
+    \ifx\insertsubtitle\@empty\else\vskip2.5mm
+      {\usebeamerfont{subtitle}\insertsubtitle\par}\fi
+    \vskip9mm
+    {\usebeamerfont{author}\insertauthor\par}%
+    \ifx\insertinstitute\@empty\else\vskip1mm
+      {\usebeamerfont{institute}\insertinstitute\par}\fi
+    \ifx\insertdate\@empty\else\vskip1mm
+      {\usebeamerfont{date}\insertdate\par}\fi
+    \ifx\inserttitlegraphic\@empty\else\vskip5mm\inserttitlegraphic\par\fi
+  \end{minipage}}
+\renewcommand\maketitle{\begin{frame}[plain,noframenumbering]\titlepage\end{frame}}
+
+\newcommand\fd@sectionslide{%
+  \gdef\fd@bg{1}\color{fd-onpanel}%
+  \begin{minipage}[c][.82\paperheight][c]{.86\textwidth}\raggedright
+    {\usebeamerfont{title}\secname\par}\vskip4mm
+    \colorlet{fd-dotpanel}{white}\fd@pitch=9pt
+    \edef\fd@k{\fd@key}%
+    \hskip-.22\fd@pitch\fd@dotrow{\fd@k}{0}{fd-dotpanel}%
+  \end{minipage}}
+\fd@ifopt{\fd@sectionpages}{true}{%
+  \AtBeginSection[]{\ifbeamer@inappendix\else
+    \begin{frame}[plain,noframenumbering]\fd@sectionslide\end{frame}\fi}}{}
+
+% ============================================================
+%  VIDEO
+%  \video[width=..,ratio=16/9,poster=img,player=inline|external,
+%         autostart,loop]{file.mp4}
+%  \videoslot[width=..,ratio=16/9]{name}     space for a later video
+%  pdf2pptx.py reads these places from the PDF and puts the videos there
+% ============================================================
+\IfFileExists{multimedia.sty}{\RequirePackage{multimedia}}{}
+% Leaves a hidden PDF annotation over the video area, so that pdf2pptx.py
+% can find the place from the PDF alone.  #1 kind, #2 name, #3 box
+\newcommand\fd@mark[3]{%
+  \edef\fd@tmp{/Subtype/Square/F 2/Contents(dotline|#1|\detokenize{#2})}%
+  \ifPDFTeX
+    \pdfannot width\wd#3 height\ht#3 depth\z@{\fd@tmp}%
+  \else\ifLuaTeX
+    \pdfextension annot width\wd#3 height\ht#3 depth\z@{\fd@tmp}%
+  \else\ifXeTeX
+    \special{pdf:ann width \the\wd#3\space height \the\ht#3\space depth 0pt <</Type/Annot\fd@tmp>>}%
+  \fi\fi\fi}
+
+\newif\iffd@vauto\newif\iffd@vloop
+\pgfkeys{/dotline/video/.cd,
+  width/.store in=\fd@vw,ratio/.store in=\fd@vr,poster/.store in=\fd@vposter,
+  player/.estore in=\fd@vplayer,
+  autostart/.is if=fd@vauto,loop/.is if=fd@vloop}
+\newcommand\fd@vsetup[1]{%
+  \def\fd@vw{.75\textwidth}\def\fd@vr{16/9}\def\fd@vposter{}\def\fd@vplayer{inline}%
+  \fd@vautofalse\fd@vloopfalse
+  \pgfkeys{/dotline/video/.cd,#1}%
+  \pgfmathsetlengthmacro\fd@w{\fd@vw}\pgfmathsetlengthmacro\fd@h{\fd@w/(\fd@vr)}}
+\newcommand\fd@placeholder[1]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\fd@w,\fd@h);
+    \fill[fd-surface] (0,0) rectangle (\fd@w,\fd@h);
+    \begin{scope}[shift={(.5*\fd@w,.5*\fd@h+2mm)}]
+      \fill[fd-primary] (0,0) circle[radius=5mm];
+      \fill[fd-paper] (-1.4mm,-2.2mm)--(-1.4mm,2.2mm)--(2.4mm,0)--cycle;
+    \end{scope}
+    \node[fd-muted,font=\scriptsize] at (.5*\fd@w,.5*\fd@h-6mm) {\detokenize{#1}};
+  \end{tikzpicture}}
+\newbox\fd@vbox
+\newcommand\video[2][]{\leavevmode\begingroup\fd@vsetup{#1}%
+  \setbox\fd@vbox=\hbox{\ifx\fd@vposter\@empty\fd@placeholder{#2}%
+    \else\fd@cover{\fd@vposter}{\fd@w}{\fd@h}\fi}%
+  \fd@mark{video}{#2}{\fd@vbox}%
+  \@ifundefined{movie}{\href{run:#2}{\box\fd@vbox}}{%
+    \fd@ifopt{\fd@vplayer}{external}{\def\fd@ext{,externalviewer}}{\def\fd@ext{}}%
+    \edef\fd@tmp{\noexpand\movie[width=\fd@w,height=\fd@h,showcontrols%
+      \iffd@vauto,autostart\fi\iffd@vloop,loop\fi\fd@ext]}%
+    \fd@tmp{\box\fd@vbox}{#2}}%
+  \endgroup}
+\newcommand\videoslot[2][]{\leavevmode\begingroup\fd@vsetup{#1}%
+  \setbox\fd@vbox=\hbox{\fd@placeholder{#2}}%
+  \fd@mark{slot}{#2}{\fd@vbox}\box\fd@vbox\endgroup}
+
+\mode<all>
+\endinput

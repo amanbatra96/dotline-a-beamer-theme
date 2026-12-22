@@ -1,0 +1,171 @@
+\documentclass[aspectratio=169]{beamer}
+
+% ---- pick your look here ------------------------------------
+\providecommand\demoscheme{pine}
+\usetheme[
+  scheme = \demoscheme, % pine, plum, lagoon, clay, graphite, midnight
+  boxes  = tint,        % tint, header, outline, bar
+  dots   = all,         % all, section, none
+  numbers = plain,      % plain, disc
+]{Dotline}
+
+\title[Dotline]{Your talk title goes here}
+\subtitle{A subtitle, if you want one}
+\author[A. Author]{A. Author}
+\institute{Department, University}
+\date{\today}
+
+% ---- title backdrop: delete this line for a solid colour ----
+\titleimage[style=full,shade=0.7]{backdrop.jpg}  % style=split puts it on the right
+
+\begin{document}
+\maketitle
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% =============================================================
+\section{Setup}
+
+\begin{frame}{Lists}{Bullets and numbers at every level}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    \begin{itemize}
+      \item First-level bullet in the accent colour
+      \item A longer point that runs onto a second line to show the indent
+        \begin{itemize}
+          \item Second level uses a dash
+          \item It stays quiet
+        \end{itemize}
+      \item Back to the first level
+    \end{itemize}
+    \column{.48\textwidth}
+    \begin{enumerate}
+      \item Numbers carry no ball or box
+      \item They line up with the text
+        \begin{enumerate}
+          \item Second level uses letters
+          \item Still no decoration
+        \end{enumerate}
+      \item \texttt{numbers=disc} puts them in flat circles
+    \end{enumerate}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Assumptions and definitions}
+  \begin{assumption}[Smoothness]\label{as:smooth}
+    $f$ is differentiable and $\lVert\nabla f(x)-\nabla f(y)\rVert \le L\lVert x-y\rVert$
+    for all $x,y\in\mathbb{R}^d$.
+  \end{assumption}
+  \begin{assumption}[Lower bound]\label{as:lower}
+    There is $f^\star>-\infty$ with $f(x)\ge f^\star$ for all $x\in\mathbb{R}^d$.
+  \end{assumption}
+  \begin{definition}[Stationary point]
+    $x$ is $\varepsilon$-stationary if $\lVert\nabla f(x)\rVert\le\varepsilon$.
+  \end{definition}
+\end{frame}
+
+% =============================================================
+\section{Results}
+
+\begin{frame}{Theorem and proof}
+  \begin{theorem}[Gradient descent]\label{th:gd}
+    Under Assumptions~\ref{as:smooth} and~\ref{as:lower}, the iterates
+    $x_{k+1}=x_k-\frac1L\nabla f(x_k)$ satisfy
+    \[
+      \min_{0\le k<K}\lVert\nabla f(x_k)\rVert^2
+      \;\le\; \frac{2L\,\bigl(f(x_0)-f^\star\bigr)}{K}.
+    \]
+  \end{theorem}
+  \begin{proof}
+    Smoothness gives $f(x_{k+1})\le f(x_k)-\frac{1}{2L}\lVert\nabla f(x_k)\rVert^2$.
+    Sum over $k=0,\dots,K-1$, telescope, and bound the average below by the minimum.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Revealing boxes step by step}
+  \begin{lemma}<1->
+    A box takes the usual overlay specification, such as \texttt{<2->}.
+  \end{lemma}
+  \begin{corollary}<2->
+    This one appears second. Both steps share a single dot.
+  \end{corollary}
+  \begin{alertblock}<3->{Watch out}
+    \texttt{block}, \texttt{alertblock} and \texttt{exampleblock} match the rest.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Four box styles}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    \begin{flatbox}[style=tint]{tint}
+      Flat tinted fill. This is the default.
+    \end{flatbox}
+    \begin{flatbox}[style=outline,color=accent]{outline}
+      Thin border on the slide background.
+    \end{flatbox}
+    \column{.48\textwidth}
+    \begin{flatbox}[style=header,color=second]{header}
+      Solid title strip over a light body.
+    \end{flatbox}
+    \begin{flatbox}[style=bar,color=warn]{bar}
+      Tinted fill with a coloured edge.
+    \end{flatbox}
+  \end{columns}
+  \medskip
+  \small Set one for the whole deck with \verb|boxes=...|, or for a single box with
+  \verb|\begin{flatbox}[style=header,color=accent]{Title}|.
+\end{frame}
+
+\begin{frame}{Remarks, examples and your own boxes}
+  \begin{example}
+    For $f(x)=\tfrac12x^2$ we have $L=1$, and one step reaches the minimiser.
+  \end{example}
+  \begin{remark}
+    Remarks are grey, so they sit behind the main statements.
+  \end{remark}
+  \begin{proposition}
+    Define more in the preamble:
+    \texttt{\textbackslash newflatbox\{conjecture\}\{Conjecture\}\{accent\}}
+  \end{proposition}
+\end{frame}
+
+% =============================================================
+\section{Video}
+
+\begin{frame}{A video file}{Click to play in Okular, pdfpc or pympress}
+  \centering
+  \video[width=.66\textwidth]{clip.mp4}
+\end{frame}
+
+\begin{frame}{Space for a video you will add later}
+  \begin{columns}[c,onlytextwidth]
+    \column{.56\textwidth}
+    \videoslot[width=\textwidth]{experiment}
+    \column{.38\textwidth}
+    \begin{itemize}
+      \item The slot keeps its place in the layout
+      \item Its name shows inside
+      \item \texttt{pdf2pptx.py} can drop the real video on top
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% =============================================================
+\section{Summary}
+
+\begin{frame}{What to remember}
+  \begin{enumerate}
+    \item One dot per slide, grouped under its section
+    \item Six colour schemes, or your own with \texttt{\textbackslash newscheme}
+    \item Theorem~\ref{th:gd} is numbered and can be referenced as usual
+  \end{enumerate}
+\end{frame}
+
+\appendix
+\section{Backup}
+\begin{frame}{Backup slide}
+  Appendix slides are numbered separately and stay out of the main dots.
+\end{frame}
+\end{document}
